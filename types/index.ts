@@ -17,12 +17,9 @@ export interface MonthSummary {
   balance: number;
 }
 
-export interface CategorySummary {
-  category: string;
-  amount: number;
-  percentage: number;
-  color: string;
-}
+// Category of the adjustment recorded when the user types "Tiền đang có". Counts toward the
+// balance but not toward monthly income/expense totals.
+export const BALANCE_CATEGORY = "Số dư";
 
 export const EXPENSE_CATEGORIES = [
   { name: "Ăn uống", icon: "🍜", color: "#FF6B6B" },
@@ -45,49 +42,11 @@ export const INCOME_CATEGORIES = [
   { name: "Khác", icon: "💚", color: "#C8E6C9" },
 ] as const;
 
-export interface Budget {
-  id: string;
-  category: string;
-  amount: number;
-  month: string; // YYYY-MM
-  createdAt: string;
-}
-
-export type LenderType = "bank" | "consumer" | "personal" | "other";
-
-export interface Loan {
+// Money the user owes someone.
+export interface Debt {
   id: string;
   name: string;
-  lenderType: LenderType;
-  principal: number;
-  monthlyPayment: number | null;
-  totalMonths: number | null;
-  monthsPaid: number;
-  startMonth: string; // YYYY-MM
-  dueDay: number | null;
-  paidAmount: number;
+  amount: number;
+  paid: number;
   note: string;
-  createdAt: string;
-}
-
-export const LENDER_TYPES = [
-  { value: "bank" as LenderType, label: "Ngân hàng", icon: "🏦" },
-  { value: "consumer" as LenderType, label: "Vay tiêu dùng", icon: "💳" },
-  { value: "personal" as LenderType, label: "Vay cá nhân", icon: "👤" },
-  { value: "other" as LenderType, label: "Khác", icon: "📝" },
-] as const;
-
-export interface BeDailyTarget {
-  id: string;
-  date: string; // YYYY-MM-DD
-  targetAmount: number;
-  createdAt: string;
-}
-
-export interface BeeFixedItem {
-  id: string;
-  type: "income" | "expense";
-  name: string;
-  amount: number;
-  createdAt: string;
 }

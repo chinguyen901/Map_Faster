@@ -9,11 +9,9 @@ interface Props {
   onClose: () => void;
   onSave: (data: { type: TransactionType; category: string; amount: number; note: string; date: string }) => void;
   editingTransaction?: Transaction | null;
-  initialType?: TransactionType;
-  initialCategory?: string;
 }
 
-export default function TransactionModal({ open, onClose, onSave, editingTransaction, initialType, initialCategory }: Props) {
+export default function TransactionModal({ open, onClose, onSave, editingTransaction }: Props) {
   const [type, setType] = useState<TransactionType>("expense");
   const [category, setCategory] = useState("");
   const [amount, setAmount] = useState("");
@@ -46,8 +44,8 @@ export default function TransactionModal({ open, onClose, onSave, editingTransac
   }
 
   function resetForm() {
-    setType(initialType ?? "expense");
-    setCategory(initialCategory ?? "");
+    setType("expense");
+    setCategory("");
     setAmount("");
     setNote("");
     setDate(getTodayISO());

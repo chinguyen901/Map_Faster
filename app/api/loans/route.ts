@@ -23,13 +23,9 @@ export async function POST(req: NextRequest) {
   const user = await getAuthUser();
   if (!user) return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
 
-  const { name, lenderType, principal, monthlyPayment, totalMonths, monthsPaid, startMonth, dueDay, paidAmount, note } = await req.json();
-  const isPersonal = lenderType === "personal";
-  if (!name || !lenderType || !principal || !startMonth) {
-    return NextResponse.json({ error: "Thiếu thông tin khoản vay" }, { status: 400 });
-  }
-  if (!isPersonal && (!monthlyPayment || !totalMonths || !dueDay)) {
-    return NextResponse.json({ error: "Thiếu thông tin khoản vay" }, { status: 400 });
+  const { name, amount, paid, note } = await req.json();
+  if (!name || !amount) {
+    return NextResponse.json({ error: "Thiếu thông tin khoản nợ" }, { status: 400 });
   }
 
   const inserted = await db
@@ -37,14 +33,10 @@ export async function POST(req: NextRequest) {
     .values({
       userId: user.userId,
       name,
-      lenderType,
-      principal: Number(principal),
-      monthlyPayment: isPersonal ? null : Number(monthlyPayment),
-      totalMonths: isPersonal ? null : Number(totalMonths),
-      monthsPaid: monthsPaid ? Number(monthsPaid) : 0,
-      startMonth,
-      dueDay: isPersonal ? null : Number(dueDay),
-      paidAmount: paidAmount ? Number(paidAmount) : 0,
+      lenderType: "personal",
+      principal: Number(amount),
+      paidAmount: Number(paid ?? 0),
+      startMonth: new Date().toISOString().slice(0, 7),
       note: note ?? "",
     })
     .returning();

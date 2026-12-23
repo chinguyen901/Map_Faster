@@ -1,17 +1,15 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, List, BarChart2, Settings, Plus } from "lucide-react";
+import { Wallet, HandCoins, Plus } from "lucide-react";
 
 interface Props {
   onAddClick: () => void;
 }
 
 const navItems = [
-  { href: "/", icon: Home, label: "Tổng quan" },
-  { href: "/transactions", icon: List, label: "Giao dịch" },
-  { href: "/charts", icon: BarChart2, label: "Biểu đồ" },
-  { href: "/settings", icon: Settings, label: "Cài đặt" },
+  { href: "/", icon: Wallet, label: "Tiền" },
+  { href: "/loans", icon: HandCoins, label: "Nợ" },
 ];
 
 export default function BottomNav({ onAddClick }: Props) {
@@ -20,7 +18,7 @@ export default function BottomNav({ onAddClick }: Props) {
   return (
     <nav className="bottom-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white dark:bg-[#161B27] border-t border-gray-100 dark:border-gray-800 z-50 shadow-lg dark:shadow-black/40">
       <div className="flex items-center justify-around h-16 px-2 relative">
-        {navItems.slice(0, 2).map((item) => {
+        {navItems.slice(0, 1).map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
           return (
@@ -42,7 +40,7 @@ export default function BottomNav({ onAddClick }: Props) {
           <Plus size={28} className="text-white" strokeWidth={2.5} />
         </button>
 
-        {navItems.slice(2).map((item) => {
+        {navItems.slice(1).map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
           return (

@@ -2,21 +2,6 @@ export function formatVND(amount: number): string {
   return amount.toLocaleString("vi-VN") + " đ";
 }
 
-export function formatVNDShort(amount: number): string {
-  if (Math.abs(amount) >= 1_000_000_000) {
-    return (amount / 1_000_000_000).toFixed(1) + " tỷ đ";
-  }
-  if (Math.abs(amount) >= 1_000_000) {
-    return (amount / 1_000_000).toFixed(1) + " tr đ";
-  }
-  return formatVND(amount);
-}
-
-export function formatDate(dateStr: string): string {
-  const d = new Date(dateStr);
-  return d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
-}
-
 export function formatDateShort(dateStr: string): string {
   const d = new Date(dateStr);
   return d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
@@ -34,4 +19,13 @@ export function getCurrentMonth(): string {
 
 export function getTodayISO(): string {
   return new Date().toISOString().split("T")[0];
+}
+
+export function parseAmount(value: string): number {
+  return parseInt(value.replace(/\D/g, ""), 10) || 0;
+}
+
+export function formatAmountInput(value: string): string {
+  const digits = value.replace(/\D/g, "");
+  return digits ? Number(digits).toLocaleString("vi-VN") : "";
 }

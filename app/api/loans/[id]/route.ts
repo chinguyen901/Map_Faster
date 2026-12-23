@@ -10,34 +10,31 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (!user) return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
 
   const { id } = await params;
-  const { name, lenderType, principal, monthlyPayment, totalMonths, monthsPaid, startMonth, dueDay, paidAmount, note } = await req.json();
-  const isPersonal = lenderType === "personal";
-  if (!name || !lenderType || !principal || !startMonth) {
-    return NextResponse.json({ error: "Thiếu thông tin bắt buộc" }, { status: 400 });
-  }
-  if (!isPersonal && (!monthlyPayment || !totalMonths || !dueDay)) {
+  const { name, amount, paid, note } = await req.json();
+  if (!name || !amount) {
     return NextResponse.json({ error: "Thiếu thông tin bắt buộc" }, { status: 400 });
   }
 
+  // Editing turns an old fixed-schedule loan into a plain debt; `amount` and `paid` already
+  // carry its schedule totals.
   const updated = await db
     .update(loans)
     .set({
       name,
-      lenderType,
-      principal: Number(principal),
-      monthlyPayment: isPersonal ? null : Number(monthlyPayment),
-      totalMonths: isPersonal ? null : Number(totalMonths),
-      monthsPaid: monthsPaid ? Number(monthsPaid) : 0,
-      startMonth,
-      dueDay: isPersonal ? null : Number(dueDay),
-      paidAmount: paidAmount ? Number(paidAmount) : 0,
+      lenderType: "personal",
+      principal: Number(amount),
+      paidAmount: Number(paid ?? 0),
+      monthlyPayment: null,
+      totalMonths: null,
+      monthsPaid: 0,
+      dueDay: null,
       note: note ?? "",
     })
     .where(and(eq(loans.id, id), eq(loans.userId, user.userId)))
     .returning();
 
   if (updated.length === 0) {
-    return NextResponse.json({ error: "Không tìm thấy khoản vay" }, { status: 404 });
+    return NextResponse.json({ error: "Không tìm thấy khoản nợ" }, { status: 404 });
   }
 
   return NextResponse.json(updated[0]);
@@ -55,7 +52,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
     .returning({ id: loans.id });
 
   if (deleted.length === 0) {
-    return NextResponse.json({ error: "Không tìm thấy khoản vay" }, { status: 404 });
+    return NextResponse.json({ error: "Không tìm thấy khoản nợ" }, { status: 404 });
   }
 
   return NextResponse.json({ success: true });

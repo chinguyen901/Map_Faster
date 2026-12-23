@@ -2,70 +2,53 @@
 import { useState, useEffect, createContext, useContext, useCallback } from "react";
 import BottomNav from "./BottomNav";
 import TransactionModal from "./TransactionModal";
-import { Transaction, TransactionType } from "@/types";
-import { fetchTransactions, createTransaction, updateTransaction, deleteTransactionById, fetchUserProfile } from "@/lib/api";
+import { BALANCE_CATEGORY, Transaction, TransactionType } from "@/types";
+import { fetchTransactions, createTransaction, updateTransaction, deleteTransactionById } from "@/lib/api";
+import { calcBalance } from "@/lib/calculations";
+import { getTodayISO } from "@/lib/formatters";
 
-interface ModalDefaults {
-  type?: TransactionType;
-  category?: string;
-}
+type TransactionInput = { type: TransactionType; category: string; amount: number; note: string; date: string };
 
 interface TxContextType {
   transactions: Transaction[];
   loading: boolean;
+  loadError: boolean;
   deleteById: (id: string) => void;
   openEditModal: (tx: Transaction) => void;
-  openAddModal: (defaults?: ModalDefaults) => void;
-  recordTransaction: (data: { type: TransactionType; category: string; amount: number; note: string; date: string }) => Promise<Transaction | null>;
-  bePartnerPhone: string | null;
-  bePartnerMonthlyTarget: number | null;
-  setBePartnerMonthlyTarget: (target: number | null) => void;
-  bePartnerSavingsBuffer: number | null;
-  setBePartnerSavingsBuffer: (buffer: number | null) => void;
+  recordTransaction: (data: TransactionInput) => Promise<Transaction | null>;
+  setBalance: (amount: number) => Promise<boolean>;
 }
 
 export const TxContext = createContext<TxContextType>({
   transactions: [],
   loading: true,
+  loadError: false,
   deleteById: () => {},
   openEditModal: () => {},
-  openAddModal: () => {},
   recordTransaction: async () => null,
-  bePartnerPhone: null,
-  bePartnerMonthlyTarget: null,
-  setBePartnerMonthlyTarget: () => {},
-  bePartnerSavingsBuffer: null,
-  setBePartnerSavingsBuffer: () => {},
+  setBalance: async () => false,
 });
 export const useTx = () => useContext(TxContext);
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
-  const [modalDefaults, setModalDefaults] = useState<ModalDefaults>({});
-  const [bePartnerPhone, setBePartnerPhone] = useState<string | null>(null);
-  const [bePartnerMonthlyTarget, setBePartnerMonthlyTarget] = useState<number | null>(null);
-  const [bePartnerSavingsBuffer, setBePartnerSavingsBuffer] = useState<number | null>(null);
 
   useEffect(() => {
-    fetchUserProfile().then((profile) => {
-      if (profile) {
-        setBePartnerPhone(profile.bePartnerPhone);
-        setBePartnerMonthlyTarget(profile.bePartnerMonthlyTarget);
-        setBePartnerSavingsBuffer(profile.bePartnerSavingsBuffer);
-      }
-    });
-    fetchTransactions().then((data) => {
-      setTransactions(data);
-      setLoading(false);
-    });
+    fetchTransactions()
+      .then((data) => {
+        if (data) setTransactions(data);
+        else setLoadError(true);
+      })
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false));
   }, []);
 
-  const openAddModal = useCallback((defaults?: ModalDefaults) => {
+  const openAddModal = useCallback(() => {
     setEditingTransaction(null);
-    setModalDefaults(defaults ?? {});
     setModalOpen(true);
   }, []);
 
@@ -79,19 +62,22 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     setEditingTransaction(null);
   }, []);
 
+  const recordTransaction = useCallback(async (data: TransactionInput) => {
+    const created = await createTransaction(data);
+    if (created) setTransactions((prev) => [created, ...prev]);
+    return created;
+  }, []);
+
   const handleSave = useCallback(
-    async (data: { type: TransactionType; category: string; amount: number; note: string; date: string }) => {
-      if (editingTransaction) {
-        const updated = await updateTransaction(editingTransaction.id, data);
-        if (updated) {
-          setTransactions((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-        }
-      } else {
-        const created = await createTransaction(data);
-        if (created) setTransactions((prev) => [created, ...prev]);
+    async (data: TransactionInput) => {
+      if (!editingTransaction) {
+        await recordTransaction(data);
+        return;
       }
+      const updated = await updateTransaction(editingTransaction.id, data);
+      if (updated) setTransactions((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
     },
-    [editingTransaction]
+    [editingTransaction, recordTransaction]
   );
 
   const deleteById = useCallback(async (id: string) => {
@@ -99,28 +85,33 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     if (ok) setTransactions((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // For flows outside the add/edit modal (e.g. auto-logging an expense when a loan payment is
-  // confirmed) that need to silently create a transaction and keep it in sync everywhere.
-  const recordTransaction = useCallback(
-    async (data: { type: TransactionType; category: string; amount: number; note: string; date: string }) => {
-      const created = await createTransaction(data);
-      if (created) setTransactions((prev) => [created, ...prev]);
-      return created;
+  // "Tiền đang có" is never stored on its own: it is the sum of all transactions. Typing a new
+  // amount records the difference as an adjustment, so no schema change is needed.
+  const setBalance = useCallback(
+    async (amount: number) => {
+      const diff = amount - calcBalance(transactions);
+      if (diff === 0) return true;
+      const created = await recordTransaction({
+        type: diff > 0 ? "income" : "expense",
+        category: BALANCE_CATEGORY,
+        amount: Math.abs(diff),
+        note: "",
+        date: getTodayISO(),
+      });
+      return created !== null;
     },
-    []
+    [transactions, recordTransaction]
   );
 
   return (
-    <TxContext.Provider value={{ transactions, loading, deleteById, openEditModal, openAddModal, recordTransaction, bePartnerPhone, bePartnerMonthlyTarget, setBePartnerMonthlyTarget, bePartnerSavingsBuffer, setBePartnerSavingsBuffer }}>
+    <TxContext.Provider value={{ transactions, loading, loadError, deleteById, openEditModal, recordTransaction, setBalance }}>
       <div className="safe-bottom">{children}</div>
-      <BottomNav onAddClick={() => openAddModal()} />
+      <BottomNav onAddClick={openAddModal} />
       <TransactionModal
         open={modalOpen}
         onClose={handleClose}
         onSave={handleSave}
         editingTransaction={editingTransaction}
-        initialType={modalDefaults.type}
-        initialCategory={modalDefaults.category}
       />
     </TxContext.Provider>
   );

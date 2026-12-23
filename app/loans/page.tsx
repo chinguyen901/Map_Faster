@@ -1,130 +1,104 @@
 "use client";
-import { useEffect, useState, useMemo, useCallback } from "react";
-import { ChevronLeft, Plus } from "lucide-react";
-import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Plus } from "lucide-react";
 import AppShell, { useTx } from "@/components/AppShell";
-import LoanItem from "@/components/LoanItem";
-import LoanModal from "@/components/LoanModal";
-import { fetchLoans, createLoan, updateLoan, deleteLoanById, confirmLoanPayment } from "@/lib/api";
-import { calcDueThisMonthTotal } from "@/lib/calculations";
+import DebtItem from "@/components/DebtItem";
+import DebtModal from "@/components/DebtModal";
+import { fetchDebts, saveDebt, payDebt, deleteDebtById } from "@/lib/api";
 import { formatVND, getTodayISO } from "@/lib/formatters";
-import { Loan } from "@/types";
+import { Debt } from "@/types";
 
-function LoansContent() {
+function DebtsContent() {
   const { recordTransaction } = useTx();
-  const [loans, setLoans] = useState<Loan[]>([]);
+  const [debts, setDebts] = useState<Debt[]>([]);
   const [loading, setLoading] = useState(true);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingLoan, setEditingLoan] = useState<Loan | null>(null);
+  const [error, setError] = useState("");
+  // undefined = closed, null = adding, Debt = editing
+  const [editing, setEditing] = useState<Debt | null | undefined>(undefined);
 
   useEffect(() => {
-    fetchLoans().then((data) => {
-      setLoans(data);
-      setLoading(false);
-    });
+    fetchDebts()
+      .then((data) => (data ? setDebts(data) : setError("Không tải được danh sách nợ.")))
+      .catch(() => setError("Không tải được danh sách nợ."))
+      .finally(() => setLoading(false));
   }, []);
 
-  const dueThisMonth = useMemo(() => calcDueThisMonthTotal(loans), [loans]);
+  const total = debts.reduce((s, d) => s + Math.max(0, d.amount - d.paid), 0);
 
-  const openAdd = useCallback(() => {
-    setEditingLoan(null);
-    setModalOpen(true);
-  }, []);
-
-  const openEdit = useCallback((loan: Loan) => {
-    setEditingLoan(loan);
-    setModalOpen(true);
-  }, []);
-
-  const handleSave = useCallback(async (data: Omit<Loan, "id" | "createdAt">): Promise<boolean> => {
-    if (editingLoan) {
-      const updated = await updateLoan(editingLoan.id, data);
-      if (!updated) return false;
-      setLoans((prev) => prev.map((l) => (l.id === updated.id ? updated : l)));
-    } else {
-      const created = await createLoan(data);
-      if (!created) return false;
-      setLoans((prev) => [created, ...prev]);
-    }
-    setModalOpen(false);
-    setEditingLoan(null);
+  async function handleSave(data: Omit<Debt, "id">): Promise<boolean> {
+    const saved = await saveDebt(data, editing?.id);
+    if (!saved) return false;
+    setDebts((prev) =>
+      editing ? prev.map((d) => (d.id === saved.id ? saved : d)) : [saved, ...prev]
+    );
+    setEditing(undefined);
     return true;
-  }, [editingLoan]);
+  }
 
-  const handleDelete = useCallback(async (id: string) => {
-    const ok = await deleteLoanById(id);
-    if (ok) setLoans((prev) => prev.filter((l) => l.id !== id));
-    setModalOpen(false);
-    setEditingLoan(null);
-  }, []);
+  async function handleDelete(debt: Debt) {
+    if (!confirm(`Xoá khoản nợ "${debt.name}"?`)) return;
+    if (await deleteDebtById(debt.id)) setDebts((prev) => prev.filter((d) => d.id !== debt.id));
+    else setError("Xoá thất bại, thử lại nhé.");
+  }
 
-  const handleConfirmPay = useCallback(async (id: string, amount?: number) => {
-    const loan = loans.find((l) => l.id === id);
-    if (!loan) return;
-    const updated = await confirmLoanPayment(id, amount);
-    if (!updated) return;
-    setLoans((prev) => prev.map((l) => (l.id === updated.id ? updated : l)));
-
-    const paidAmount = amount ?? loan.monthlyPayment ?? 0;
-    if (paidAmount > 0) {
-      recordTransaction({
-        type: "expense",
-        category: "Trả nợ",
-        amount: paidAmount,
-        note: `Trả nợ: ${loan.name}`,
-        date: getTodayISO(),
-      });
-    }
-  }, [loans, recordTransaction]);
+  // Paying a debt is also an expense, so "Tiền đang có" goes down with it.
+  async function handlePay(debt: Debt, amount: number) {
+    setError("");
+    const updated = await payDebt(debt.id, amount);
+    if (!updated) return setError("Ghi nhận trả nợ thất bại, thử lại nhé.");
+    setDebts((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+    const tx = await recordTransaction({
+      type: "expense",
+      category: "Trả nợ",
+      amount,
+      note: `Trả nợ: ${debt.name}`,
+      date: getTodayISO(),
+    });
+    if (!tx) setError("Đã trừ nợ nhưng chưa ghi được khoản chi, hãy thêm tay bằng nút +.");
+  }
 
   return (
     <div className="min-h-screen bg-[#F0F8FF] dark:bg-[#0D1117]">
-      <div className="bg-[#1E90FF] safe-header pb-6 px-5 rounded-b-[32px]">
-        <div className="flex items-center gap-3 mb-4">
-          <Link href="/settings" className="p-1 text-white"><ChevronLeft size={20} /></Link>
-          <h1 className="text-white font-extrabold text-xl">Khoản vay</h1>
-        </div>
-        <div className="bg-white/15 rounded-2xl px-4 py-3">
-          <p className="text-blue-100 text-xs">Còn phải trả tháng này</p>
-          <p className="text-white font-extrabold text-xl mt-0.5">{formatVND(dueThisMonth)}</p>
-        </div>
+      <div className="bg-[#1E90FF] safe-header pb-8 px-5 rounded-b-[32px] text-center">
+        <p className="text-blue-100 text-sm font-medium">Đang nợ</p>
+        <p className="text-white font-extrabold mt-1" style={{ fontSize: "clamp(1.8rem,9vw,2.4rem)" }}>
+          {loading ? "..." : formatVND(total)}
+        </p>
       </div>
 
-      <div className="px-4 py-5 space-y-3">
+      <div className="px-4 py-4 space-y-3">
         <button
-          onClick={openAdd}
-          className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl border-2 border-dashed border-[#1E90FF]/40 text-[#1E90FF] text-sm font-semibold active:bg-blue-50 dark:active:bg-blue-950/30 transition-colors"
+          onClick={() => setEditing(null)}
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl border-2 border-dashed border-[#1E90FF]/40 text-[#1E90FF] text-sm font-semibold"
         >
-          <Plus size={16} /> Thêm khoản vay
+          <Plus size={16} /> Thêm khoản nợ
         </button>
 
-        {!loading && loans.length === 0 && (
-          <div className="card p-8 text-center">
-            <p className="text-4xl mb-3">🏦</p>
-            <p className="text-gray-500 dark:text-gray-400 text-sm">Chưa có khoản vay nào</p>
-          </div>
+        {error && <div className="card p-3 text-center text-sm text-[#F44336]">{error}</div>}
+
+        {!loading && !error && debts.length === 0 && (
+          <p className="text-center text-sm text-gray-400 py-8">Không nợ ai cả.</p>
         )}
 
-        {loans.map((loan) => (
-          <LoanItem key={loan.id} loan={loan} onEdit={openEdit} onDelete={handleDelete} onConfirmPay={handleConfirmPay} />
+        {debts.map((debt) => (
+          <DebtItem key={debt.id} debt={debt} onEdit={setEditing} onDelete={handleDelete} onPay={handlePay} />
         ))}
       </div>
 
-      <LoanModal
-        open={modalOpen}
-        onClose={() => { setModalOpen(false); setEditingLoan(null); }}
+      <DebtModal
+        open={editing !== undefined}
+        debt={editing ?? null}
+        onClose={() => setEditing(undefined)}
         onSave={handleSave}
-        onDelete={editingLoan ? () => handleDelete(editingLoan.id) : undefined}
-        editingLoan={editingLoan}
       />
     </div>
   );
 }
 
-export default function LoansPage() {
+export default function DebtsPage() {
   return (
     <AppShell>
-      <LoansContent />
+      <DebtsContent />
     </AppShell>
   );
 }
