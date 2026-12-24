@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, createContext, useContext, useCallback } from "react";
 import BottomNav from "./BottomNav";
+import Buddy from "./Buddy";
 import TransactionModal from "./TransactionModal";
 import { BALANCE_CATEGORY, Transaction, TransactionType } from "@/types";
 import { fetchTransactions, createTransaction, updateTransaction, deleteTransactionById } from "@/lib/api";
@@ -106,6 +107,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <TxContext.Provider value={{ transactions, loading, loadError, deleteById, openEditModal, recordTransaction, setBalance }}>
       <div className="safe-bottom">{children}</div>
+      <Buddy transactions={transactions} ready={!loading && !loadError} />
       <BottomNav onAddClick={openAddModal} />
       <TransactionModal
         open={modalOpen}

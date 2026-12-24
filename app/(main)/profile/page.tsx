@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { CalendarDays, LogOut, Mail, Phone, UserRound } from "lucide-react";
 import Hero from "@/components/Hero";
 import ReminderToggle from "@/components/ReminderToggle";
+import BuddyToggle from "@/components/BuddyToggle";
 import { useTx } from "@/components/AppShell";
 import { fetchUserProfile, logout, type UserProfile } from "@/lib/api";
 
@@ -67,11 +68,12 @@ export default function ProfilePage() {
         ))}
 
         <ReminderToggle />
+        <BuddyToggle />
 
         <button
           onClick={() => logout()}
           className="rise card w-full flex items-center justify-center gap-2 py-4 text-sm font-bold text-[#F44336] active:scale-95 transition-transform"
-          style={{ "--i": 5 } as React.CSSProperties}
+          style={{ "--i": 6 } as React.CSSProperties}
         >
           <LogOut size={18} /> Đăng xuất
         </button>
