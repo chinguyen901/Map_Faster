@@ -36,7 +36,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#1E90FF] flex flex-col">
+    <div className="min-h-dvh hero-violet flex flex-col">
       <div className="flex items-center px-5 safe-auth-nav pb-6">
         <button onClick={() => router.back()} className="p-2 text-white/80">
           <ChevronLeft size={24} />
@@ -53,7 +53,7 @@ export default function RegisterPage() {
       </div>
 
       <div className="bg-white rounded-t-[32px] px-6 pt-8 pb-10 shadow-2xl">
-        <h2 className="text-[#1A1A2E] font-bold text-xl mb-6">Đăng ký</h2>
+        <h2 className="text-[#2B2350] font-bold text-xl mb-6">Đăng ký</h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
@@ -71,7 +71,7 @@ export default function RegisterPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
-              className="w-full bg-gray-50 rounded-2xl pl-11 pr-4 py-4 text-sm outline-none focus:ring-2 focus:ring-blue-200"
+              className="w-full bg-gray-50 rounded-2xl pl-11 pr-4 py-4 text-sm outline-none focus:ring-2 focus:ring-violet-200"
             />
           </div>
 
@@ -83,7 +83,7 @@ export default function RegisterPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full bg-gray-50 rounded-2xl pl-11 pr-4 py-4 text-sm outline-none focus:ring-2 focus:ring-blue-200"
+              className="w-full bg-gray-50 rounded-2xl pl-11 pr-4 py-4 text-sm outline-none focus:ring-2 focus:ring-violet-200"
             />
           </div>
 
@@ -95,7 +95,7 @@ export default function RegisterPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full bg-gray-50 rounded-2xl pl-11 pr-12 py-4 text-sm outline-none focus:ring-2 focus:ring-blue-200"
+              className="w-full bg-gray-50 rounded-2xl pl-11 pr-12 py-4 text-sm outline-none focus:ring-2 focus:ring-violet-200"
             />
             <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
               {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -110,14 +110,14 @@ export default function RegisterPage() {
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               required
-              className="w-full bg-gray-50 rounded-2xl pl-11 pr-4 py-4 text-sm outline-none focus:ring-2 focus:ring-blue-200"
+              className="w-full bg-gray-50 rounded-2xl pl-11 pr-4 py-4 text-sm outline-none focus:ring-2 focus:ring-violet-200"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#1E90FF] text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-200 active:scale-[0.98] transition-all disabled:opacity-60 mt-2"
+            className="w-full btn-brand text-white font-bold py-4 rounded-2xl shadow-lg shadow-violet-200 active:scale-[0.98] transition-all disabled:opacity-60 mt-2"
           >
             {loading ? "Đang tạo tài khoản..." : "Đăng ký"}
           </button>
@@ -125,7 +125,7 @@ export default function RegisterPage() {
 
         <p className="text-center text-sm text-gray-500 mt-6">
           Đã có tài khoản?{" "}
-          <Link href="/login" className="text-[#1E90FF] font-semibold">
+          <Link href="/login" className="text-brand font-semibold">
             Đăng nhập
           </Link>
         </p>

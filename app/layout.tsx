@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/montserrat";
 import "./globals.css";
+
 
 export const metadata: Metadata = {
   title: "Thu Chi Tiết Kiệm",
@@ -22,7 +24,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
-  themeColor: "#1E90FF",
+  themeColor: "#7B2FD6",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

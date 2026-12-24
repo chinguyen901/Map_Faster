@@ -42,11 +42,24 @@ export const INCOME_CATEGORIES = [
   { name: "Khác", icon: "💚", color: "#C8E6C9" },
 ] as const;
 
-// Money the user owes someone.
+// Monthly plan: pay (or set aside) `monthly` on `dueDay`.
+export interface Schedule {
+  monthly: number;
+  dueDay: number;
+  startMonth: string; // YYYY-MM of the first period
+  monthsPaid: number; // confirmed periods
+  totalMonths: number | null; // debts only
+}
+
+export type DebtInput = Omit<Debt, "id" | "paid"> & { paidAmount: number };
+
+// An item on the "Kế hoạch" tab: money to pay back ("debt") or money set aside ("saving").
 export interface Debt {
   id: string;
+  kind: "debt" | "saving";
   name: string;
   amount: number;
   paid: number;
   note: string;
+  schedule: Schedule | null;
 }

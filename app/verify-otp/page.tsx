@@ -82,7 +82,7 @@ function VerifyOTPContent() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#1E90FF] flex flex-col">
+    <div className="min-h-dvh hero-violet flex flex-col">
       <div className="flex items-center px-5 safe-auth-nav pb-6">
         <button onClick={() => router.back()} className="p-2 text-white/80"><ChevronLeft size={24} /></button>
       </div>
@@ -92,7 +92,7 @@ function VerifyOTPContent() {
           <Mail size={28} className="text-white" />
         </div>
         <h1 className="text-white font-extrabold text-2xl">Xác nhận OTP</h1>
-        <p className="text-blue-100 text-sm mt-2 max-w-xs">
+        <p className="text-violet-100 text-sm mt-2 max-w-xs">
           Mã 6 chữ số đã được gửi đến<br />
           <strong className="text-white">{decodeURIComponent(email)}</strong>
         </p>
@@ -118,8 +118,8 @@ function VerifyOTPContent() {
               onChange={e => handleChange(idx, e.target.value)}
               onKeyDown={e => handleKeyDown(idx, e)}
               className={`w-12 h-14 text-center text-2xl font-bold rounded-2xl border-2 outline-none transition-all ${
-                digit ? "border-[#1E90FF] bg-blue-50 text-[#1E90FF]" : "border-gray-200 bg-gray-50"
-              } focus:border-[#1E90FF]`}
+                digit ? "border-brand bg-violet-50 text-brand" : "border-gray-200 bg-gray-50"
+              } focus:border-brand`}
             />
           ))}
         </div>
@@ -127,7 +127,7 @@ function VerifyOTPContent() {
         <button
           onClick={handleSubmit}
           disabled={loading || otp.some(d => !d)}
-          className="w-full bg-[#1E90FF] text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-200 disabled:opacity-50 transition-all active:scale-[0.98]"
+          className="w-full btn-brand text-white font-bold py-4 rounded-2xl shadow-lg shadow-violet-200 disabled:opacity-50 transition-all active:scale-[0.98]"
         >
           {loading ? "Đang xác nhận..." : "Xác nhận"}
         </button>

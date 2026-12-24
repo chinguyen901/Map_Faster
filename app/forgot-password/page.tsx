@@ -29,7 +29,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#1E90FF] flex flex-col">
+    <div className="min-h-dvh hero-violet flex flex-col">
       <div className="flex items-center px-5 safe-auth-nav pb-6">
         <button onClick={() => router.back()} className="p-2 text-white/80"><ChevronLeft size={24} /></button>
       </div>
@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
           <span className="text-3xl font-black text-white">🔑</span>
         </div>
         <h1 className="text-white font-extrabold text-2xl">Quên mật khẩu?</h1>
-        <p className="text-blue-100 text-sm mt-2 max-w-xs">
+        <p className="text-violet-100 text-sm mt-2 max-w-xs">
           Nhập số điện thoại đã đăng ký, chúng tôi sẽ gửi mã OTP về email của bạn
         </p>
       </div>
@@ -59,14 +59,14 @@ export default function ForgotPasswordPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
-              className="w-full bg-gray-50 rounded-2xl pl-11 pr-4 py-4 text-sm outline-none focus:ring-2 focus:ring-blue-200"
+              className="w-full bg-gray-50 rounded-2xl pl-11 pr-4 py-4 text-sm outline-none focus:ring-2 focus:ring-violet-200"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#1E90FF] text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-200 active:scale-[0.98] transition-all disabled:opacity-60"
+            className="w-full btn-brand text-white font-bold py-4 rounded-2xl shadow-lg shadow-violet-200 active:scale-[0.98] transition-all disabled:opacity-60"
           >
             {loading ? "Đang gửi..." : "Gửi mã OTP"}
           </button>
@@ -74,7 +74,7 @@ export default function ForgotPasswordPage() {
 
         <p className="text-center text-sm text-gray-500 mt-6">
           Nhớ mật khẩu rồi?{" "}
-          <Link href="/login" className="text-[#1E90FF] font-semibold">Đăng nhập</Link>
+          <Link href="/login" className="text-brand font-semibold">Đăng nhập</Link>
         </p>
       </div>
     </div>

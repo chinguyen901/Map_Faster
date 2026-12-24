@@ -2,6 +2,11 @@ export function formatVND(amount: number): string {
   return amount.toLocaleString("vi-VN") + " đ";
 }
 
+export function formatDate(dateStr: string): string {
+  const [y, m, d] = dateStr.split("-");
+  return `${d}/${m}/${y}`;
+}
+
 export function formatDateShort(dateStr: string): string {
   const d = new Date(dateStr);
   return d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
@@ -18,7 +23,8 @@ export function getCurrentMonth(): string {
 }
 
 export function getTodayISO(): string {
-  return new Date().toISOString().split("T")[0];
+  const now = new Date();
+  return `${getCurrentMonth()}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
 export function parseAmount(value: string): number {
@@ -28,4 +34,9 @@ export function parseAmount(value: string): number {
 export function formatAmountInput(value: string): string {
   const digits = value.replace(/\D/g, "");
   return digits ? Number(digits).toLocaleString("vi-VN") : "";
+}
+
+// Display wording for the stored "Trả nợ" category and its auto-generated notes.
+export function displayText(text: string): string {
+  return text.replace(/^Trả nợ/, "Hoàn trả");
 }

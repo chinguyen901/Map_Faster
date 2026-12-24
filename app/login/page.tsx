@@ -32,19 +32,19 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#1E90FF] flex flex-col">
+    <div className="min-h-dvh hero-violet flex flex-col">
       {/* Top brand area */}
       <div className="flex-1 flex flex-col items-center justify-center px-6 pb-8 pt-16">
         <div className="w-20 h-20 bg-white/20 rounded-3xl flex items-center justify-center mb-4">
           <span className="text-4xl font-black text-white">₫</span>
         </div>
         <h1 className="text-white font-extrabold text-2xl">Thu Chi Tiết Kiệm</h1>
-        <p className="text-blue-100 text-sm mt-1">Quản lý tài chính cá nhân</p>
+        <p className="text-violet-100 text-sm mt-1">Quản lý tài chính cá nhân</p>
       </div>
 
       {/* Form card */}
       <div className="bg-white rounded-t-[32px] px-6 pt-8 pb-10 shadow-2xl">
-        <h2 className="text-[#1A1A2E] font-bold text-xl mb-6">Đăng nhập</h2>
+        <h2 className="text-[#2B2350] font-bold text-xl mb-6">Đăng nhập</h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
@@ -62,7 +62,7 @@ export default function LoginPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
-              className="w-full bg-gray-50 rounded-2xl pl-11 pr-4 py-4 text-sm outline-none focus:ring-2 focus:ring-blue-200"
+              className="w-full bg-gray-50 rounded-2xl pl-11 pr-4 py-4 text-sm outline-none focus:ring-2 focus:ring-violet-200"
             />
           </div>
 
@@ -74,7 +74,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full bg-gray-50 rounded-2xl pl-11 pr-12 py-4 text-sm outline-none focus:ring-2 focus:ring-blue-200"
+              className="w-full bg-gray-50 rounded-2xl pl-11 pr-12 py-4 text-sm outline-none focus:ring-2 focus:ring-violet-200"
             />
             <button
               type="button"
@@ -86,7 +86,7 @@ export default function LoginPage() {
           </div>
 
           <div className="flex justify-end">
-            <Link href="/forgot-password" className="text-sm text-[#1E90FF] font-medium">
+            <Link href="/forgot-password" className="text-sm text-brand font-medium">
               Quên mật khẩu?
             </Link>
           </div>
@@ -94,7 +94,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#1E90FF] text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-200 active:scale-[0.98] transition-all disabled:opacity-60 mt-2"
+            className="w-full btn-brand text-white font-bold py-4 rounded-2xl shadow-lg shadow-violet-200 active:scale-[0.98] transition-all disabled:opacity-60 mt-2"
           >
             {loading ? "Đang đăng nhập..." : "Đăng nhập"}
           </button>
@@ -102,7 +102,7 @@ export default function LoginPage() {
 
         <p className="text-center text-sm text-gray-500 mt-6">
           Chưa có tài khoản?{" "}
-          <Link href="/register" className="text-[#1E90FF] font-semibold">
+          <Link href="/register" className="text-brand font-semibold">
             Đăng ký ngay
           </Link>
         </p>

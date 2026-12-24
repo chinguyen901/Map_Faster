@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { loans } from "@/lib/schema";
 import { eq, desc } from "drizzle-orm";
 import { getAuthUser } from "@/lib/auth";
+import { scheduleColumns } from "@/lib/scheduleColumns";
 
 export async function GET() {
   const db = getDb();
@@ -23,9 +24,9 @@ export async function POST(req: NextRequest) {
   const user = await getAuthUser();
   if (!user) return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
 
-  const { name, amount, paid, note } = await req.json();
+  const { kind, name, amount, paidAmount, note, schedule } = await req.json();
   if (!name || !amount) {
-    return NextResponse.json({ error: "Thiếu thông tin khoản nợ" }, { status: 400 });
+    return NextResponse.json({ error: "Thiếu thông tin khoản này" }, { status: 400 });
   }
 
   const inserted = await db
@@ -33,10 +34,10 @@ export async function POST(req: NextRequest) {
     .values({
       userId: user.userId,
       name,
-      lenderType: "personal",
+      lenderType: kind === "saving" ? "saving" : "personal",
       principal: Number(amount),
-      paidAmount: Number(paid ?? 0),
-      startMonth: new Date().toISOString().slice(0, 7),
+      paidAmount: Number(paidAmount ?? 0),
+      ...scheduleColumns(schedule),
       note: note ?? "",
     })
     .returning();

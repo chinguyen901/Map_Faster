@@ -1,5 +1,5 @@
 "use client";
-import { Transaction, Debt } from "@/types";
+import { Transaction, Debt, DebtInput } from "@/types";
 
 export async function fetchTransactions(month?: string): Promise<Transaction[] | null> {
   const url = month ? `/api/transactions?month=${month}` : "/api/transactions";
@@ -87,19 +87,26 @@ export async function logout(): Promise<void> {
   window.location.href = "/login";
 }
 
-// --- Debts (stored in the `loans` table) ---
+// --- Plans: debts and savings (both stored in the `loans` table) ---
 
-// Older rows may be fixed-schedule loans; show them as "total still to pay".
 function normalizeDebt(r: Record<string, unknown>): Debt {
+  const kind = r.lenderType === "saving" ? "saving" : "debt";
   const monthly = Number(r.monthlyPayment ?? 0);
-  const months = Number(r.totalMonths ?? 0);
-  const scheduled = monthly > 0 && months > 0;
+  const totalMonths = r.totalMonths != null ? Number(r.totalMonths) : null;
+  const monthsPaid = Number(r.monthsPaid ?? 0);
+  const schedule = monthly > 0 && r.dueDay != null && (kind === "saving" || totalMonths)
+    ? { monthly, dueDay: Number(r.dueDay), startMonth: r.startMonth as string, monthsPaid, totalMonths }
+    : null;
+  // A monthly debt counts its confirmed periods plus any extra payments.
+  const periods = kind === "debt" && schedule ? monthly * monthsPaid : 0;
   return {
     id: r.id as string,
+    kind,
     name: r.name as string,
-    amount: scheduled ? monthly * months : Number(r.principal),
-    paid: Number(r.paidAmount ?? 0) + (scheduled ? monthly * Number(r.monthsPaid ?? 0) : 0),
+    amount: kind === "debt" && schedule ? monthly * totalMonths! : Number(r.principal),
+    paid: periods + Number(r.paidAmount ?? 0),
     note: (r.note as string) ?? "",
+    schedule,
   };
 }
 
@@ -119,16 +126,31 @@ export async function fetchDebts(): Promise<Debt[] | null> {
   return res ? (await res.json()).map(normalizeDebt) : null;
 }
 
-export async function saveDebt(data: Omit<Debt, "id">, id?: string): Promise<Debt | null> {
+export async function saveDebt(data: DebtInput, id?: string): Promise<Debt | null> {
   const res = await debtRequest(id ? `/api/loans/${id}` : "/api/loans", id ? "PATCH" : "POST", data);
   return res ? normalizeDebt(await res.json()) : null;
 }
 
-export async function payDebt(id: string, amount: number): Promise<Debt | null> {
-  const res = await debtRequest(`/api/loans/${id}/pay`, "POST", { amount });
+// `amount` adds to the money paid/saved; `months` confirms that many monthly periods.
+export async function payDebt(id: string, amount: number, months = 0): Promise<Debt | null> {
+  const res = await debtRequest(`/api/loans/${id}/pay`, "POST", { amount, months });
   return res ? normalizeDebt(await res.json()) : null;
 }
 
 export async function deleteDebtById(id: string): Promise<boolean> {
   return (await debtRequest(`/api/loans/${id}`, "DELETE")) !== null;
+}
+
+// --- Account ---
+
+export interface UserProfile {
+  phone: string;
+  email: string;
+  createdAt: string;
+}
+
+export async function fetchUserProfile(): Promise<UserProfile | null> {
+  const res = await fetch("/api/user/me", { credentials: "include" });
+  if (res.status === 401) { window.location.href = "/login"; return null; }
+  return res.ok ? res.json() : null;
 }

@@ -2,22 +2,20 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --primary: #1E90FF;
-  --primary-dark: #1565C0;
-  --bg: #F0F8FF;
-  --income: #4CAF50;
-  --expense: #F44336;
+  --bg: #F5F3FC;
   --card: #FFFFFF;
-  --text-primary: #1A1A2E;
-  --text-secondary: #6B7280;
+  --text-primary: #2B2350;
 }
 
 .dark {
   color-scheme: dark;
-  --bg: #0D1117;
-  --card: #161B27;
-  --text-primary: #E6EDF3;
-  --text-secondary: #8B949E;
+  --bg: #17132E;
+  --card: #251F47;
+  --text-primary: #EDEAFB;
+}
+
+@theme {
+  --color-brand: #7B2FD6;
 }
 
 * {
@@ -27,7 +25,7 @@
 body {
   background-color: var(--bg);
   color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Montserrat Variable", -apple-system, "Segoe UI", Roboto, sans-serif;
   max-width: 430px;
   margin: 0 auto;
   min-height: 100dvh;
@@ -35,7 +33,7 @@ body {
 }
 
 .safe-bottom {
-  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  padding-bottom: calc(140px + env(safe-area-inset-bottom));
 }
 
 .bottom-nav {
@@ -52,28 +50,53 @@ body {
   padding-top: max(56px, calc(env(safe-area-inset-top) + 8px));
 }
 
-/* Smooth scrolling */
-.scroll-area {
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* Amount formatting */
-.amount-large {
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-}
-
-/* Card shadows */
+/* Cards */
 .card {
   background: var(--card);
-  border-radius: 16px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(80, 45, 160, 0.10);
 }
 
 .dark .card {
-  box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Gradients taken from the demo */
+.hero-violet { background: linear-gradient(145deg, #C445C9 0%, #8A32D6 50%, #5B2BD9 100%); }
+.hero-teal   { background: linear-gradient(145deg, #14CFC0 0%, #1596CF 50%, #5B2BD9 100%); }
+.hero-coral  { background: linear-gradient(145deg, #EE5F7C 0%, #F27A5E 55%, #F7A659 100%); }
+.btn-brand   { background: linear-gradient(135deg, #B23FD0, #6A2FDB); box-shadow: 0 8px 18px rgba(123, 47, 214, 0.35); }
+.grad-teal   { background: linear-gradient(135deg, #14D8C8, #0FA9D6); }
+.grad-coral  { background: linear-gradient(135deg, #F7A659, #EE5F7C); }
+.grad-violet { background: linear-gradient(135deg, #C445C9, #5B2BD9); }
+
+/* Animations. "backwards" fill only: a held transform would trap position:fixed children. */
+.rise  { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+.pop   { animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
+.sheet { animation: sheet 0.35s cubic-bezier(0.2, 0.9, 0.2, 1) backwards; }
+.fade  { animation: fade 0.25s ease backwards; }
+.wave  { animation: wave 9s linear infinite; }
+.wave-slow { animation: wave 15s linear infinite reverse; }
+.float { animation: float 7s ease-in-out infinite; }
+.draw  { stroke-dasharray: 1; animation: draw 1.2s ease-out 0.2s backwards; }
+.grow  { transform-origin: left; animation: grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s backwards; }
+.fab   { animation: fab 2.4s ease-out infinite; }
+
+@keyframes rise  { from { opacity: 0; transform: translateY(18px); } }
+@keyframes pop   { from { opacity: 0; transform: scale(0.6); } }
+@keyframes sheet { from { transform: translateY(100%); } }
+@keyframes fade  { from { opacity: 0; } }
+@keyframes wave  { to { transform: translateX(-50%); } }
+@keyframes float { 50% { transform: translate(8px, -14px); } }
+@keyframes draw  { from { stroke-dashoffset: 1; } }
+@keyframes grow  { from { transform: scaleX(0); } }
+@keyframes fab {
+  0% { box-shadow: 0 8px 20px rgba(123, 47, 214, 0.45), 0 0 0 0 rgba(123, 47, 214, 0.45); }
+  70%, 100% { box-shadow: 0 8px 20px rgba(123, 47, 214, 0.45), 0 0 0 16px rgba(123, 47, 214, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .pop, .sheet, .fade, .wave, .wave-slow, .float, .draw, .grow, .fab { animation: none; }
 }
 
 /* Default input text color. In @layer base so component-level dark: utility
@@ -82,7 +105,7 @@ body {
    rule here would always beat utilities regardless of specificity. */
 @layer base {
   input, textarea, select {
-    color: #1A1A2E;
+    color: #2B2350;
   }
 
   input::placeholder, textarea::placeholder {

@@ -15,11 +15,13 @@ Không có test framework — kiểm tra bằng cách chạy app thực tế.
 
 **Thu Chi Tiết Kiệm** — PWA mobile-first (Next.js 16 + Vercel + Neon PostgreSQL), deploy tự động từ `main`.
 
-**Chủ trương: tối giản nhất có thể.** App chỉ có 3 việc:
+**Chủ trương: tối giản nhất có thể.** App chỉ có:
 
 1. `/` — số lớn **"Tiền đang có"**, bấm vào để nhập lại.
 2. `/` — thu/chi: thêm, sửa, xoá (nút +), lọc theo tháng và Thu/Chi, tìm kiếm.
-3. `/loans` — **Nợ ai**: tên, số tiền, ghi chú, trả dần.
+3. `/loans` — tab **Kế hoạch**, 2 mục: **Phải trả** (khoản nợ) và **Tiết kiệm** (mục tiêu muốn mua).
+   Giao diện **tránh dùng chữ "nợ"** (yêu cầu của user).
+4. `/profile` — **Cá nhân**: xem thông tin tài khoản, đăng xuất.
 
 Biểu đồ, ngân sách, Beepartner, phụ cấp, lịch chi tiêu, cài đặt, xuất CSV đã được bỏ chủ động
 (còn trong git history). Không tự thêm tính năng mới — hỏi user trước.
@@ -29,13 +31,19 @@ Biểu đồ, ngân sách, Beepartner, phụ cấp, lịch chi tiêu, cài đặ
 - "Tiền đang có" **không lưu riêng** = tổng thu − tổng chi của mọi giao dịch (`calcBalance`).
 - Nhập số mới → ghi 1 giao dịch chênh lệch, category `BALANCE_CATEGORY` ("Số dư"). Giao dịch này
   tính vào số dư nhưng **không** tính vào Thu/Chi của tháng, chỉ xoá được, không sửa.
-- Trả nợ → cộng `paid_amount` **và** ghi 1 khoản chi "Trả nợ" (số dư giảm theo).
-- Khoản vay cũ có lịch trả cố định được quy đổi khi hiển thị (`normalizeDebt` trong `lib/api.ts`):
-  tổng = trả/tháng × số tháng. Sửa khoản đó sẽ chuyển hẳn thành khoản nợ thường.
+- Trả bớt → cộng `paid_amount` **và** ghi 1 khoản chi (số dư giảm theo). Category lưu trong DB vẫn là
+  "Trả nợ", hiển thị thành "Hoàn trả" qua `displayText`.
+- Tiết kiệm = dòng trong `loans` có `lender_type = "saving"` (`principal` = mục tiêu, `paid_amount` =
+  đã để dành). Bỏ thêm tiền **không** tạo giao dịch; trang chủ hiện "Còn tiêu được". "Đã mua" → ghi
+  khoản chi rồi xoá mục tiêu.
+- Lịch hằng tháng (tuỳ chọn, cả 2 mục): `monthly_payment`, `due_day`, `start_month`, `months_paid`
+  (số kỳ đã xác nhận), `total_months` (chỉ khoản phải trả). Ngày tới hạn = `start_month + months_paid`
+  (`lib/schedule.ts`). Khoản phải trả theo tháng: tổng = trả/tháng × số kỳ, đã trả = trả/tháng ×
+  `months_paid` + `paid_amount` (phần trả thêm). Không có thông báo đẩy, chỉ hiện trong app.
 
 ## Database
 
-Dùng 4 bảng trong `lib/schema.ts`: `users`, `otp_codes`, `transactions`, `loans` (= nợ).
+Dùng 4 bảng trong `lib/schema.ts`: `users`, `otp_codes`, `transactions`, `loans` (= khoản phải trả + để dành).
 
 Các bảng/cột cũ (`budgets`, `be_daily_targets`, `bee_fixed_items`, `users.be_partner_*`) vẫn còn
 trên Neon, chỉ không dùng nữa. **Không tự ý `DROP`** — đây là DB thật.

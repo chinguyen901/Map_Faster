@@ -39,7 +39,7 @@ function ResetPasswordContent() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#1E90FF] flex flex-col">
+    <div className="min-h-dvh hero-violet flex flex-col">
       <div className="flex items-center px-5 safe-auth-nav pb-6">
         <button onClick={() => router.back()} className="p-2 text-white/80"><ChevronLeft size={24} /></button>
       </div>
@@ -49,14 +49,14 @@ function ResetPasswordContent() {
           <Lock size={28} className="text-white" />
         </div>
         <h1 className="text-white font-extrabold text-2xl">Đặt mật khẩu mới</h1>
-        <p className="text-blue-100 text-sm mt-2">Nhập mật khẩu mới cho tài khoản của bạn</p>
+        <p className="text-violet-100 text-sm mt-2">Nhập mật khẩu mới cho tài khoản của bạn</p>
       </div>
 
       <div className="bg-white rounded-t-[32px] px-6 pt-8 pb-10 shadow-2xl">
         {done ? (
           <div className="py-8 text-center">
             <div className="text-5xl mb-4">✅</div>
-            <p className="font-bold text-[#1A1A2E] text-lg">Đổi mật khẩu thành công!</p>
+            <p className="font-bold text-[#2B2350] text-lg">Đổi mật khẩu thành công!</p>
             <p className="text-gray-500 text-sm mt-2">Đang chuyển đến trang đăng nhập...</p>
           </div>
         ) : (
@@ -73,7 +73,7 @@ function ResetPasswordContent() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full bg-gray-50 rounded-2xl pl-11 pr-12 py-4 text-sm outline-none focus:ring-2 focus:ring-blue-200"
+                className="w-full bg-gray-50 rounded-2xl pl-11 pr-12 py-4 text-sm outline-none focus:ring-2 focus:ring-violet-200"
               />
               <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
                 {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -88,14 +88,14 @@ function ResetPasswordContent() {
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
                 required
-                className="w-full bg-gray-50 rounded-2xl pl-11 pr-4 py-4 text-sm outline-none focus:ring-2 focus:ring-blue-200"
+                className="w-full bg-gray-50 rounded-2xl pl-11 pr-4 py-4 text-sm outline-none focus:ring-2 focus:ring-violet-200"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#1E90FF] text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-200 active:scale-[0.98] transition-all disabled:opacity-60"
+              className="w-full btn-brand text-white font-bold py-4 rounded-2xl shadow-lg shadow-violet-200 active:scale-[0.98] transition-all disabled:opacity-60"
             >
               {loading ? "Đang lưu..." : "Đặt mật khẩu mới"}
             </button>

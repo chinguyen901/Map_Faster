@@ -1,7 +1,7 @@
 "use client";
 import { Trash2, Pencil } from "lucide-react";
 import { Transaction, EXPENSE_CATEGORIES, INCOME_CATEGORIES, BALANCE_CATEGORY } from "@/types";
-import { formatVND, formatDateShort } from "@/lib/formatters";
+import { displayText, formatVND, formatDateShort } from "@/lib/formatters";
 
 interface Props {
   transaction: Transaction;
@@ -23,8 +23,8 @@ export default function TransactionItem({ transaction, onDelete, onEdit }: Props
       <button
         type="button"
         onClick={() => edit?.(transaction)}
-        className="w-11 h-11 rounded-2xl flex items-center justify-center text-xl flex-shrink-0 active:opacity-70 transition-opacity"
-        style={{ backgroundColor: (cat?.color ?? "#B0B0B0") + "22" }}
+        className="w-11 h-11 rounded-full flex items-center justify-center text-xl flex-shrink-0 active:opacity-70 transition-opacity"
+        style={{ background: `linear-gradient(135deg, ${cat?.color ?? "#8A32D6"}, ${cat?.color ?? "#C445C9"}66)` }}
         disabled={!edit}
       >
         {isAdjustment ? "👛" : cat?.icon ?? "💰"}
@@ -37,11 +37,11 @@ export default function TransactionItem({ transaction, onDelete, onEdit }: Props
         className="flex-1 min-w-0 text-left active:opacity-70 transition-opacity"
         disabled={!edit}
       >
-        <p className="font-semibold text-[#1A1A2E] dark:text-white text-sm truncate">
-          {isAdjustment ? "Cập nhật số tiền" : transaction.note || transaction.category}
+        <p className="font-semibold text-[#2B2350] dark:text-white text-sm truncate">
+          {isAdjustment ? "Chỉnh số dư" : (transaction.category === "Trả nợ" ? displayText(transaction.note || transaction.category) : transaction.note || transaction.category)}
         </p>
         <p className="text-xs text-gray-400 mt-0.5">
-          {transaction.category} · {formatDateShort(transaction.date)}
+          {displayText(transaction.category)} · {formatDateShort(transaction.date)}
         </p>
       </button>
 
@@ -53,7 +53,7 @@ export default function TransactionItem({ transaction, onDelete, onEdit }: Props
         {edit && (
           <button
             onClick={() => edit(transaction)}
-            className="p-1.5 rounded-lg text-gray-300 hover:text-blue-400 hover:bg-blue-50 active:bg-blue-100 transition-colors"
+            className="p-1.5 rounded-lg text-gray-300 hover:text-violet-400 hover:bg-violet-50 active:bg-violet-100 transition-colors"
             aria-label="Sửa"
           >
             <Pencil size={13} />

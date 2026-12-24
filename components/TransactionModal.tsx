@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { X } from "lucide-react";
 import { Transaction, TransactionType, EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "@/types";
-import { getTodayISO } from "@/lib/formatters";
+import { displayText, getTodayISO } from "@/lib/formatters";
 
 interface Props {
   open: boolean;
@@ -62,22 +62,22 @@ export default function TransactionModal({ open, onClose, onSave, editingTransac
   return (
     <>
       {/* Backdrop — full screen */}
-      <div className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm fade" onClick={onClose} />
 
       {/* Card — anchored to bottom, centered, max 430px */}
       <div className="fixed bottom-0 left-0 right-0 z-[60] flex justify-center pointer-events-none">
         <div
-          className="w-full max-w-[430px] bg-white dark:bg-[#161B27] rounded-t-3xl shadow-2xl pointer-events-auto"
+          className="w-full max-w-[430px] bg-white dark:bg-[#251F47] rounded-t-3xl shadow-2xl pointer-events-auto sheet"
           style={{ maxHeight: "90dvh", overflowY: "auto" }}
         >
           {/* Handle */}
-          <div className="flex justify-center pt-3 pb-1 sticky top-0 bg-white dark:bg-[#161B27]">
+          <div className="flex justify-center pt-3 pb-1 sticky top-0 bg-white dark:bg-[#251F47]">
             <div className="w-10 h-1 bg-gray-200 dark:bg-gray-600 rounded-full" />
           </div>
 
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-3 sticky top-5 bg-white dark:bg-[#161B27] z-10">
-            <h2 className="text-lg font-bold text-[#1A1A2E] dark:text-white">
+          <div className="flex items-center justify-between px-5 py-3 sticky top-5 bg-white dark:bg-[#251F47] z-10">
+            <h2 className="text-lg font-bold text-[#2B2350] dark:text-white">
               {isEditing ? "Sửa giao dịch" : "Thêm giao dịch"}
             </h2>
             <button onClick={onClose} className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 active:bg-gray-200">
@@ -86,7 +86,7 @@ export default function TransactionModal({ open, onClose, onSave, editingTransac
           </div>
 
           {/* Type Toggle */}
-          <div className="mx-5 mb-4 flex rounded-2xl bg-gray-100 dark:bg-gray-800 p-1">
+          <div className="mx-5 mb-4 flex rounded-2xl bg-gray-100 dark:bg-white/10 p-1">
             <button
               type="button"
               onClick={() => { setType("expense"); setCategory(""); }}
@@ -119,7 +119,7 @@ export default function TransactionModal({ open, onClose, onSave, editingTransac
                   value={amount}
                   onChange={(e) => handleAmountChange(e.target.value)}
                   required
-                  className="w-full text-3xl font-bold text-[#1A1A2E] dark:text-white border-b-2 border-[#1E90FF] bg-transparent pb-2 pr-8 outline-none placeholder-gray-300 dark:placeholder-gray-600"
+                  className="w-full text-3xl font-bold text-[#2B2350] dark:text-white border-b-2 border-brand bg-transparent pb-2 pr-8 outline-none placeholder-gray-300 dark:placeholder-gray-600"
                 />
                 <span className="absolute right-0 bottom-2.5 text-xl font-bold text-gray-400">đ</span>
               </div>
@@ -136,12 +136,12 @@ export default function TransactionModal({ open, onClose, onSave, editingTransac
                     onClick={() => setCategory(cat.name)}
                     className={`flex flex-col items-center gap-1 p-2 rounded-xl border-2 transition-all ${
                       category === cat.name
-                        ? "border-[#1E90FF] bg-blue-50 dark:bg-blue-950/40"
-                        : "border-transparent bg-gray-50 dark:bg-gray-800"
+                        ? "border-brand bg-violet-50 dark:bg-violet-950/40"
+                        : "border-transparent bg-gray-50 dark:bg-white/10"
                     }`}
                   >
                     <span className="text-xl">{cat.icon}</span>
-                    <span className="text-[9px] font-medium text-gray-600 dark:text-gray-300 text-center leading-tight">{cat.name}</span>
+                    <span className="text-[9px] font-medium text-gray-600 dark:text-gray-300 text-center leading-tight">{displayText(cat.name)}</span>
                   </button>
                 ))}
               </div>
@@ -155,7 +155,7 @@ export default function TransactionModal({ open, onClose, onSave, editingTransac
                 placeholder="Thêm ghi chú..."
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="mt-1 w-full bg-gray-50 dark:bg-gray-800 dark:text-white rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-200"
+                className="mt-1 w-full bg-gray-50 dark:bg-white/10 dark:text-white rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-violet-200"
               />
             </div>
 
@@ -166,7 +166,7 @@ export default function TransactionModal({ open, onClose, onSave, editingTransac
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="mt-1 w-full bg-gray-50 dark:bg-gray-800 dark:text-white rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-200"
+                className="mt-1 w-full bg-gray-50 dark:bg-white/10 dark:text-white rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-violet-200"
               />
             </div>
 
