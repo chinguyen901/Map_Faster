@@ -20,7 +20,7 @@ export default function BuddyToggle() {
         </span>
         <span className="flex-1 min-w-0">
           <span className="block text-sm font-bold text-[#2B2350] dark:text-white">Trợ lí nhỏ</span>
-          <span className="block text-xs text-gray-400">Bé mèo chào mỗi lần mở app</span>
+          <span className="block text-xs text-gray-400">Chú chó chạy nhảy và trò chuyện</span>
         </span>
         <span className={`relative w-11 h-6 rounded-full flex-shrink-0 transition-colors ${on ? "bg-brand" : "bg-gray-300 dark:bg-white/20"}`}>
           <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${on ? "translate-x-5" : ""}`} />

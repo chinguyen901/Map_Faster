@@ -82,10 +82,51 @@ body {
 .grow  { transform-origin: left; animation: grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s backwards; }
 .fab   { animation: fab 2.4s ease-out infinite; }
 
-.buddy { animation: buddy-bob 2.6s ease-in-out infinite; }
-.buddy-eyes { transform-origin: 32px 37px; animation: buddy-blink 4s infinite; }
-@keyframes buddy-bob { 50% { transform: translateY(-4px); } }
-@keyframes buddy-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+/* Backpack dog (components/Buddy.tsx) */
+.dog-leg, .dog-tail, .dog-ear, .dog-tongue, .dog-eyes, .dog-head, .dog-pack, .dog-bob { transform-box: view-box; }
+.dog-leg-nb { transform-origin: 38px 72px; }
+.dog-leg-bb { transform-origin: 48px 72px; }
+.dog-leg-nf { transform-origin: 82px 72px; }
+.dog-leg-fb { transform-origin: 92px 72px; }
+.dog-tail { transform-origin: 32px 52px; animation: dog-wag 0.5s ease-in-out infinite alternate; }
+.dog-ear { transform-origin: 100px 24px; }
+.dog-tongue { transform-origin: 112px 58px; animation: dog-tongue 0.7s ease-in-out infinite alternate; }
+.dog-eyes { transform-origin: 105px 35px; animation: dog-blink 4.5s infinite; }
+.dog-head { transform-origin: 90px 56px; }
+.dog-pack { transform-origin: 50px 54px; }
+.dog-bob { transform-origin: 62px 84px; animation: dog-breathe 2s ease-in-out infinite; }
+
+.dog-run .dog-swing-a { animation: dog-swing 0.34s ease-in-out infinite alternate; }
+.dog-run .dog-swing-b { animation: dog-swing 0.34s ease-in-out infinite alternate-reverse; }
+.dog-run .dog-bob { animation: dog-run-bob 0.34s ease-in-out infinite; }
+.dog-run .dog-pack { animation: dog-pack 0.34s ease-in-out infinite; animation-delay: -0.1s; }
+.dog-run .dog-head { animation: dog-head-run 0.34s ease-in-out infinite; }
+.dog-run .dog-ear { animation: dog-ear 0.17s ease-in-out infinite alternate; }
+.dog-run .dog-tail { animation-duration: 0.18s; }
+.dog-run .dog-tongue { animation: dog-tongue-run 0.34s ease-in-out infinite; }
+.dog-talk .dog-head { animation: dog-nod 0.45s ease-in-out infinite alternate; }
+.dog-talk .dog-tail { animation-duration: 0.25s; }
+.dog-jump { animation: dog-jump 0.8s cubic-bezier(0.3, 0.7, 0.4, 1); }
+
+@keyframes dog-swing { from { transform: rotate(-40deg); } to { transform: rotate(40deg); } }
+@keyframes dog-run-bob { 0%, 100% { transform: translateY(1px) rotate(-1.5deg); } 50% { transform: translateY(-5px) rotate(1.5deg); } }
+@keyframes dog-pack { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(3px) rotate(-3deg); } }
+@keyframes dog-head-run { 0%, 100% { transform: translateY(0) rotate(2deg); } 50% { transform: translateY(-2px) rotate(-3deg); } }
+@keyframes dog-ear { from { transform: rotate(4deg); } to { transform: rotate(-24deg); } }
+@keyframes dog-wag { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+@keyframes dog-tongue { from { transform: rotate(-5deg) scaleY(1); } to { transform: rotate(5deg) scaleY(1.08); } }
+@keyframes dog-tongue-run { 0%, 100% { transform: rotate(-12deg) scaleY(1.15); } 50% { transform: rotate(14deg) scaleY(0.92); } }
+@keyframes dog-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+@keyframes dog-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, 1.03); } }
+@keyframes dog-nod { from { transform: rotate(-3deg); } to { transform: rotate(4deg) translateY(1px); } }
+@keyframes dog-jump {
+  0% { transform: scale(1.12, 0.86); }
+  25% { transform: translateY(-46px) scale(0.92, 1.12); }
+  55% { transform: translateY(-46px) scale(1, 1); }
+  85% { transform: translateY(0) scale(1.12, 0.86); }
+  100% { transform: scale(1, 1); }
+}
+
 @keyframes rise  { from { opacity: 0; transform: translateY(18px); } }
 @keyframes pop   { from { opacity: 0; transform: scale(0.6); } }
 @keyframes sheet { from { transform: translateY(100%); } }
@@ -100,7 +141,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise, .pop, .sheet, .fade, .wave, .wave-slow, .float, .draw, .grow, .fab, .buddy, .buddy-eyes { animation: none; }
+  .rise, .pop, .sheet, .fade, .wave, .wave-slow, .float, .draw, .grow, .fab, .dog *, .dog-jump { animation: none !important; }
 }
 
 /* Default input text color. In @layer base so component-level dark: utility
