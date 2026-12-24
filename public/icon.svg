@@ -1,17 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Background -->
-  <rect width="512" height="512" rx="96" fill="#1E90FF"/>
-  <!-- Wallet body -->
-  <rect x="80" y="160" width="352" height="240" rx="32" fill="white" opacity="0.15"/>
-  <rect x="80" y="160" width="352" height="240" rx="32" fill="none" stroke="white" stroke-width="16"/>
-  <!-- Wallet flap top -->
-  <rect x="80" y="140" width="352" height="60" rx="20" fill="white" opacity="0.25"/>
-  <!-- Coin circle -->
-  <circle cx="340" cy="282" r="52" fill="white" opacity="0.2"/>
-  <circle cx="340" cy="282" r="52" fill="none" stroke="white" stroke-width="12"/>
-  <!-- Dong symbol ₫ -->
-  <text x="256" y="310" text-anchor="middle" font-family="'Arial', sans-serif" font-size="140" font-weight="900" fill="white">₫</text>
-  <!-- Small decorative lines -->
-  <rect x="120" y="340" width="140" height="12" rx="6" fill="white" opacity="0.5"/>
-  <rect x="120" y="362" width="100" height="10" rx="5" fill="white" opacity="0.3"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D14BC4"/>
+      <stop offset="0.5" stop-color="#8A32D6"/>
+      <stop offset="1" stop-color="#4C22C9"/>
+    </linearGradient>
+    <linearGradient id="coin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFD36B"/>
+      <stop offset="1" stop-color="#F7894F"/>
+    </linearGradient>
+    <linearGradient id="clasp" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#19DCC9"/>
+      <stop offset="1" stop-color="#0F9FD6"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <path d="M0 372 C90 322 170 420 270 382 C370 344 420 318 512 348 V512 H0 Z" fill="#fff" opacity="0.09"/>
+  <path d="M0 424 C110 462 200 372 310 420 C400 458 460 426 512 404 V512 H0 Z" fill="#fff" opacity="0.09"/>
+
+  <!-- coin -->
+  <g>
+    <circle cx="300" cy="170" r="76" fill="url(#coin)"/>
+    <circle cx="300" cy="170" r="58" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="7"/>
+    <!-- đ -->
+    <g fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round">
+      <circle cx="292" cy="178" r="20"/>
+      <path d="M314 134 V198"/>
+      <path d="M296 148 H330"/>
+    </g>
+  </g>
+
+  <!-- wallet -->
+  <path d="M112 222 C112 199 131 180 154 180 H244 V222 Z" fill="#E9D8FF"/>
+  <rect x="112" y="208" width="288" height="180" rx="42" fill="#fff"/>
+  <path d="M400 262 H330 C306 262 288 278 288 298 C288 318 306 334 330 334 H400 Z" fill="#EFE7FD"/>
+  <circle cx="330" cy="298" r="17" fill="url(#clasp)"/>
 </svg>

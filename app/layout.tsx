@@ -13,8 +13,8 @@ export const metadata: Metadata = {
     title: "Thu Chi",
   },
   icons: {
-    icon: "/favicon.png",
-    apple: "/apple-touch-icon.png",
+    icon: "/favicon.png?v=2",
+    apple: "/apple-touch-icon.png?v=2",
   },
 };
 

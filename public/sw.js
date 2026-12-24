@@ -5,7 +5,8 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(data.title || "Thu Chi Tiết Kiệm", {
       body: data.body,
       tag: data.tag,
-      icon: "/icon-192.png",
+      icon: "/icon-192.png?v=2",
+      badge: "/badge.png",
     })
   );
 });
