@@ -30,7 +30,7 @@ export async function sendPush(sub: Subscription, payload: object): Promise<bool
       JSON.stringify(payload),
       {
         vapidDetails: {
-          subject: "https://thu-chi-tiet-kiem.vercel.app",
+          subject: "https://save-money-three.vercel.app",
           publicKey: process.env.VAPID_PUBLIC_KEY!,
           privateKey: process.env.VAPID_PRIVATE_KEY!,
         },

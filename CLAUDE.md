@@ -13,7 +13,7 @@ Không có test framework — kiểm tra bằng cách chạy app thực tế.
 
 ## Tổng quan
 
-**Thu Chi Tiết Kiệm** — PWA mobile-first (Next.js 16 + Vercel + Neon PostgreSQL), deploy tự động từ `main`.
+**Thu Chi Tiết Kiệm** — PWA mobile-first (Next.js 16 + Vercel + Neon PostgreSQL), deploy tự động từ `main` · https://save-money-three.vercel.app
 
 **Chủ trương: tối giản nhất có thể.** App chỉ có:
 
