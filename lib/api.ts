@@ -1,5 +1,7 @@
 "use client";
 import { Transaction, Debt, DebtInput } from "@/types";
+import { normalizeDebt } from "@/lib/debt";
+import { disableNotifications, notificationsSupported } from "@/lib/notifications";
 
 export async function fetchTransactions(month?: string): Promise<Transaction[] | null> {
   const url = month ? `/api/transactions?month=${month}` : "/api/transactions";
@@ -83,32 +85,12 @@ export async function deleteTransactionById(id: string): Promise<boolean> {
 }
 
 export async function logout(): Promise<void> {
+  if (notificationsSupported()) await disableNotifications().catch(() => {});
   await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
   window.location.href = "/login";
 }
 
 // --- Plans: debts and savings (both stored in the `loans` table) ---
-
-function normalizeDebt(r: Record<string, unknown>): Debt {
-  const kind = r.lenderType === "saving" ? "saving" : "debt";
-  const monthly = Number(r.monthlyPayment ?? 0);
-  const totalMonths = r.totalMonths != null ? Number(r.totalMonths) : null;
-  const monthsPaid = Number(r.monthsPaid ?? 0);
-  const schedule = monthly > 0 && r.dueDay != null && (kind === "saving" || totalMonths)
-    ? { monthly, dueDay: Number(r.dueDay), startMonth: r.startMonth as string, monthsPaid, totalMonths }
-    : null;
-  // A monthly debt counts its confirmed periods plus any extra payments.
-  const periods = kind === "debt" && schedule ? monthly * monthsPaid : 0;
-  return {
-    id: r.id as string,
-    kind,
-    name: r.name as string,
-    amount: kind === "debt" && schedule ? monthly * totalMonths! : Number(r.principal),
-    paid: periods + Number(r.paidAmount ?? 0),
-    note: (r.note as string) ?? "",
-    schedule,
-  };
-}
 
 async function debtRequest(url: string, method: string, body?: unknown): Promise<Response | null> {
   const res = await fetch(url, {

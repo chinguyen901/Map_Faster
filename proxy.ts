@@ -12,6 +12,9 @@ export async function proxy(req: NextRequest) {
   if (PUBLIC_ROUTES.some((r) => pathname.startsWith(r))) return NextResponse.next();
   if (API_AUTH_ROUTES.some((r) => pathname.startsWith(r))) return NextResponse.next();
 
+  // The cron route checks its own secret; it has no user cookie.
+  if (pathname.startsWith("/api/cron/")) return NextResponse.next();
+
   // Check JWT
   const token = req.cookies.get("auth-token")?.value;
   if (!token) {
@@ -30,6 +33,6 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|favicon\\.png|icon\\.svg|manifest\\.json|apple-touch-icon\\.png|icon-192\\.png|icon-512\\.png).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|favicon\\.png|icon\\.svg|manifest\\.json|sw\\.js|apple-touch-icon\\.png|icon-192\\.png|icon-512\\.png).*)",
   ],
 };

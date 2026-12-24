@@ -39,11 +39,18 @@ Biểu đồ, ngân sách, Beepartner, phụ cấp, lịch chi tiêu, cài đặ
 - Lịch hằng tháng (tuỳ chọn, cả 2 mục): `monthly_payment`, `due_day`, `start_month`, `months_paid`
   (số kỳ đã xác nhận), `total_months` (chỉ khoản phải trả). Ngày tới hạn = `start_month + months_paid`
   (`lib/schedule.ts`). Khoản phải trả theo tháng: tổng = trả/tháng × số kỳ, đã trả = trả/tháng ×
-  `months_paid` + `paid_amount` (phần trả thêm). Không có thông báo đẩy, chỉ hiện trong app.
+  `months_paid` + `paid_amount` (phần trả thêm). Nhắc hạn qua thông báo đẩy (bên dưới).
+
+## Thông báo nhắc hạn (Web Push)
+
+`vercel.json` cron `0 1 * * *` (8h sáng VN; gói Hobby có thể lệch trong 1 giờ) → `/api/cron/reminders` →
+`buildReminders` (`lib/reminders.ts`): nhắc trước 2 ngày, 1 ngày, đúng ngày và quá hạn tối đa 3 ngày,
+chỉ cho kỳ chưa xác nhận. Người dùng bật ở tab Cá nhân; `public/sw.js` hiện thông báo.
 
 ## Database
 
-Dùng 4 bảng trong `lib/schema.ts`: `users`, `otp_codes`, `transactions`, `loans` (= khoản phải trả + để dành).
+Dùng 5 bảng trong `lib/schema.ts`: `users`, `otp_codes`, `transactions`, `loans` (= khoản phải trả + tiết kiệm),
+`push_subscriptions` (SQL: `migrations/push_subscriptions.sql`).
 
 Các bảng/cột cũ (`budgets`, `be_daily_targets`, `bee_fixed_items`, `users.be_partner_*`) vẫn còn
 trên Neon, chỉ không dùng nữa. **Không tự ý `DROP`** — đây là DB thật.
@@ -61,4 +68,5 @@ Migration chạy tay trên Neon SQL Editor, không dùng `drizzle-kit push`.
 
 ## Env
 
-`DATABASE_URL`, `JWT_SECRET`, `RESEND_API_KEY`, `RESEND_FROM` (xem `.env.local.example`).
+`DATABASE_URL`, `JWT_SECRET`, `RESEND_API_KEY`, `RESEND_FROM`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`
+(xem `.env.local.example`).
